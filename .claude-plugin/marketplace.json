@@ -1,0 +1,14 @@
+{
+  "name": "pstack-claude",
+  "description": "Claude Code ports of Cursor plugins (pstack).",
+  "owner": {
+    "name": "chitreancoder"
+  },
+  "plugins": [
+    {
+      "name": "pstack",
+      "source": "./pstack",
+      "description": "poteto's pstack (cursor/plugins) ported to Claude Code: poteto-mode playbooks, principles, and review skills on a Claude-only model panel."
+    }
+  ]
+}
