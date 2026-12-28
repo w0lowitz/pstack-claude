@@ -25,4 +25,8 @@ Start rigorous work with `/pstack:poteto-mode <task>`. Tune models with `/pstack
 
 If `port.sh` fails with "Unconverted Cursor references", add a rename to it or a mapping to `overlay/CLAUDE-CODE.md`, then rerun.
 
+If it fails with "Rewrite no longer matches", upstream reworded a passage that `port.sh` rewrites. Read the new text, update that `rewrite` call, then rerun.
+
+When upstream changes its roles or default models, update the file shape in `overlay/skills/setup-pstack/SKILL.md` too.
+
 Not ported: `make-bot-ui` and the `benny` automations, which are Cursor-only.
