@@ -13,7 +13,7 @@ Write `~/.claude/pstack-models.md`, the per-role model config every pstack skill
 
 The defaults are the file shape in step 4. If `~/.claude/pstack-models.md` already exists, read it and treat its `# budget` line and role values as the current choices. A line whose role is not in step 4, such as `hardest tasks` or `how explorer`, belongs to a retired role. Drop it.
 
-A file without the `# defaults: 3` line comes from an older setup, so some of its values may be old defaults and not choices. Keep every value of a role that still exists. In step 3, name the roles whose model or panel list differs from step 4, and offer the new default. Treat a `# budget: unlimited` line as `large`, because no role runs above `xhigh`.
+A file without the `# defaults: 3` line comes from an older setup, so some of its values may be old defaults and not choices. Keep every value of a role that still exists. In step 3, name the roles whose model or panel list differs from step 4, and offer the new default at the chosen budget. No role runs above `xhigh`, so treat a `# budget: unlimited` line as `large` and lower every `max` effort to `xhigh`.
 
 ### 2. Ask for a budget
 
@@ -32,13 +32,13 @@ Show every role with its slug, and list any lines that step 1 dropped. Then use 
 - Panel roles (`arena runners`, `interrogate reviewers`) take a list. One subagent runs per entry, so the list length sets the panel size.
 - Keep at least two different models in each panel. Their disagreement is the signal.
 - `arena cross-judge pool` is also a list. Arena runs one judge, the first entry whose model differs from the parent's.
-- Outside a panel, **poteto-mode** uses `fable` only when the user names it or two `opus` runs of the same brief fail.
+- Outside a panel, **poteto-mode** uses `fable` only when the user names it, in this file or for the task, or two `opus` runs of the same brief fail.
 
 Accept only `opus`, `sonnet`, `haiku`, `fable`, `inherit-parent`, and `auto` as models, and only `low`, `medium`, `high`, `xhigh` as efforts. If the user names anything else, ask again.
 
 ### 4. Write the file
 
-Overwrite `~/.claude/pstack-models.md` in full, so re-runs stay idempotent. Shape:
+Overwrite `~/.claude/pstack-models.md` in full, so re-runs stay idempotent. Write the chosen budget label and its effort in the `# budget` line. Shape:
 
 ```
 # pstack model configuration. One line per role. Delete a line to fall back to the skill default.

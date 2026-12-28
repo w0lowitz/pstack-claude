@@ -21,9 +21,8 @@ rm -rf pstack/skills/make-bot-ui
 # Mechanical renames. Meaning lives in overlay/CLAUDE-CODE.md and the rewrites below.
 find pstack -type f \( -name '*.md' -o -name '*.sh' \) -print0 | xargs -0 perl -pi -e '
 	$_ = "" if /^is_background:/;
-	s{Transcripts live at `~/\.cursor/projects/<slug>/agent-transcripts/<uuid>/<uuid>\.jsonl`.*}{Transcripts live at `~/.claude/projects/<slug>/<session-uuid>.jsonl`, where `<slug>` is the absolute workspace path with every "/" and "." turned into "-" (so `/Users/you/proj` becomes `-Users-you-proj`). Every line is one JSON event; chat turns are `type` `user` or `assistant`.};
+	s{Transcripts live at `~/\.cursor/projects/<slug>/agent-transcripts/<uuid>/<uuid>\.jsonl`.*}{Transcripts live at `~/.claude/projects/<slug>/<session-uuid>.jsonl`, where `<slug>` is the absolute workspace path with every character that is not a letter or digit turned into "-" (so `/Users/you/proj` becomes `-Users-you-proj`). Every line is one JSON event; chat turns are `type` `user` or `assistant`.};
 	s{# Transcripts dir: .*}{# Transcripts dir: ~/.claude/projects/<slugified-repo-path>.};
-	s{sed \x27s#\^/##; s#/#-#g\x27}{sed \x27s#[/.]#-#g\x27};
 	s{\$HOME/\.cursor/projects/\$slug/agent-transcripts}{\$HOME/.claude/projects/\$slug};
 	s{~/\.cursor/rules/pstack-models\.mdc}{~/.claude/pstack-models.md}g;
 	s{`pstack-models\.mdc` rule}{`~/.claude/pstack-models.md` config}g;
@@ -70,6 +69,11 @@ rewrite skills/poteto-mode/SKILL.md \
 rewrite skills/poteto-mode/playbooks/eval.md 's{from a vendor other than yours}{on a model other than yours}'
 rewrite skills/no-prose/SKILL.md 's{a separate judge model from another vendor}{a separate judge on a different model}'
 rewrite skills/show-me-your-work/SKILL.md 's{on another vendor\x27s model than}{on a different model than}'
+# Claude Code files a chat under the directory it ran in, so search each worktree's own folder too.
+rewrite skills/poteto-mode/scripts/worktree-audit.sh \
+	's{^slug=[^\n]*}{slugify() { printf \x27%s\x27 "\$1" | sed \x27s#[^a-zA-Z0-9]#-#g\x27; }\nslug=\$(slugify "\$main_wt")}m' \
+	's{\tif \[ -d "\$transcripts" \]; then\n}{\twt_transcripts="\$HOME/.claude/projects/\$(slugify "\$wt")"\n\tif [ -d "\$transcripts" ] || [ -d "\$wt_transcripts" ]; then\n}' \
+	's{"\$transcripts" 2>/dev/null}{"\$transcripts" "\$wt_transcripts" 2>/dev/null}'
 rewrite skills/poteto-help/SKILL.md \
 	's{^\| [^\n]*\(\.\./make-bot-ui/SKILL\.md\) \|\n}{}m' \
 	's{^1\. Install with `/add-plugin pstack`[^\n]*}{1. Install with `/plugin marketplace add chitreancoder/pstack-claude`, then `/plugin install pstack\@pstack-claude`.}m' \

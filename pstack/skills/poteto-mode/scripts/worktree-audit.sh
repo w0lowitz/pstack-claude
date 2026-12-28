@@ -70,7 +70,8 @@ fi
 [ -s "$prs" ] || echo "[]" > "$prs"
 
 # Transcripts dir: ~/.claude/projects/<slugified-repo-path>.
-slug=$(printf '%s' "$main_wt" | sed 's#[/.]#-#g')
+slugify() { printf '%s' "$1" | sed 's#[^a-zA-Z0-9]#-#g'; }
+slug=$(slugify "$main_wt")
 transcripts="$HOME/.claude/projects/$slug"
 now=$(date +%s)
 
@@ -111,8 +112,9 @@ git worktree list --porcelain | awk '/^worktree /{print $2}' | while read -r wt;
 	# Most recent chat whose transcript operated in this worktree. Match path
 	# followed by "/" or a quote so glint-482 does not match glint-482-r37.
 	last="-"; last_ts=0
-	if [ -d "$transcripts" ]; then
-		f=$(rg -l -e "${wt}/" -e "${wt}\"" "$transcripts" 2>/dev/null \
+	wt_transcripts="$HOME/.claude/projects/$(slugify "$wt")"
+	if [ -d "$transcripts" ] || [ -d "$wt_transcripts" ]; then
+		f=$(rg -l -e "${wt}/" -e "${wt}\"" "$transcripts" "$wt_transcripts" 2>/dev/null \
 			| xargs stat "${stat_fmt[@]}" 2>/dev/null | sort -rn | head -1)
 		if [ -n "$f" ]; then last_ts=$(echo "$f" | awk '{print $1}')
 			last=$(fmt_day "$last_ts" 2>/dev/null); fi

@@ -57,7 +57,7 @@ So `opus-xhigh` means `model: "opus", effort: "xhigh"`.
 Where pstack says "the `agent-transcripts/` directory the system prompt names":
 
 - Claude Code keeps one JSONL file per session at `~/.claude/projects/<slug>/<session-uuid>.jsonl`.
-- `<slug>` is the absolute working directory with every `/` and `.` replaced by `-`. So `/Users/you/proj` becomes `-Users-you-proj`.
+- `<slug>` is the absolute working directory with every character that is not a letter or digit replaced by `-`. So `/Users/you/my_app` becomes `-Users-you-my-app`. A very long path is cut short and ends in a hash.
 - Subagent transcripts sit under `~/.claude/projects/<slug>/<session-uuid>/subagents/`.
 - The current session is usually the most recently modified `.jsonl` in that directory.
 - Each line is one JSON event. Chat turns have `type` set to `user` or `assistant`, and their text and tool calls are under `message.content`.
